@@ -1,0 +1,508 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; worker-src blob:; media-src blob:; frame-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Pitch Hold · 唱准训练器</title><meta name="description" content="Hold a note within 25 cents for two seconds. See your pitch live with no recording or upload."><style>*{box-sizing:border-box}
+:root{--ink:#17263e;--blue:#2648cb;--line:#d9dcd9;--muted:#526178;--paper:#f6f5ef;color:var(--ink);background:var(--paper);font:16px/1.52 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+body,h1,h2,h3,h4,p{margin:0}body{padding-bottom:40px;overflow-wrap:anywhere}
+header,main{width:min(1180px,92%);margin:auto}
+.flex,.line,header,nav,.filters,.brand,.tool,.badge,.tile{display:flex;align-items:center;gap:10px}
+.line,.flex,.filters{flex-wrap:wrap}
+.line,header,.filters,.tile{justify-content:space-between}
+header{min-height:82px}nav{gap:6px}nav select{margin-inline-start:6px}
+button,select,textarea,input{font:inherit;color:inherit;border-radius:11px;border:1px solid var(--line);background:white;max-width:100%;padding:10px 15px}
+button,select{font-weight:600;font-size:.91rem;cursor:pointer;line-height:1.45;transition:background .15s,box-shadow .2s,transform .2s}
+button:hover:not(:disabled){background:#e5eafd;border-color:#c3cbec}button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.56;cursor:default}
+:focus-visible{outline:3px solid #e2753d;outline-offset:3px}
+.brand,.tool,.link,.chip{background:none;border:0}
+.brand{font-weight:850;letter-spacing:-.8px;padding:4px 1px;font-size:1.35rem;direction:ltr}
+.logo{display:flex;gap:3px;transform:skew(-14deg);align-items:end;margin-inline:4px}
+.logo i{width:8px;height:27px;background:var(--blue);border-radius:2px}.logo i:first-child{height:16px}.logo i:nth-child(2){height:22px}
+.tool{padding:10px;gap:5px}.link{color:var(--muted);margin-top:10px}
+select{padding:8px;min-height:40px}
+.sun,.outline,.primary,.dark,.chip.sel{border-color:transparent;font-weight:700}
+.sun{background:#ffde68;padding:12px 22px}.sun:hover:not(:disabled){background:#ffeaa0}
+.outline{color:white;border:1px solid #fff6;background:transparent;padding:12px 20px}.outline:hover:not(:disabled){background:#fff2}
+.primary{background:var(--blue);color:white;padding:12px 23px}
+.primary:hover:not(:disabled),.dark:hover:not(:disabled),.chip.sel:hover:not(:disabled){background:#16349d;color:white}
+.dark,.chip.sel{background:var(--ink);color:white}
+h2{font-size:1.48rem;letter-spacing:-.025em;line-height:1.35;text-wrap:pretty}
+h3{font-size:1.12rem;line-height:1.28}
+.card,article,aside,.numbers,dialog{background:#fff;border:1px solid #dfe1db;border-radius:18px;padding:24px;box-shadow:0 3px 0 #14264e06}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+.numbers strong{display:block;font-size:1.5rem;letter-spacing:-.04em}
+small,p,footer{color:var(--muted)}footer{margin-block:20px;text-align:center;font-size:.86rem}
+.layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(250px,1fr);gap:20px;align-items:start}
+.crumb{margin:4px 0 18px}.crumb b{font-size:1.12rem}
+article{padding:clamp(20px,3.2vw,48px)}article .line{color:var(--blue)}article h2{margin:20px 0}
+article p,aside p,dialog p{margin:12px 0}aside p{font-size:.89rem}hr{margin:19px 0;border:0;border-bottom:1px solid var(--line)}
+.badge{padding:17px;border-radius:13px}.badge svg{flex:none}
+aside .numbers,dialog .numbers{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;border:none;box-shadow:none;margin:19px 0}
+h4{margin-top:20px}.wide{width:100%;margin-top:6px}
+progress{width:100%;height:9px;accent-color:var(--blue);border-radius:10px;overflow:hidden;margin:12px 0;border:0}
+progress::-webkit-progress-bar{background:#e8ebef}progress::-webkit-progress-value{background:var(--blue)}
+pre,textarea#code{background:#eef1f9;direction:ltr;text-align:left;white-space:pre-wrap;padding:16px;font:1rem/1.65 Consolas,monospace;border-radius:11px}
+textarea#code{background:var(--ink);color:white;tab-size:4}
+textarea,input[type=text]{width:100%;display:block;margin:15px 0}
+textarea{min-height:145px;resize:vertical}label{display:block;margin:12px 0}
+input[type=checkbox]{accent-color:var(--blue);width:18px;height:18px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:.91rem}td,th{padding:4px 8px;border:1px solid var(--line)}th{background:#eef1f9}caption{padding:8px}
+.feedback{background:#fff1dc;padding:20px;border-radius:14px;margin-bottom:20px}.feedback.yes{background:#d9f6da}.feedback pre{background:#fff9;margin:5px 0}.feedback h3{margin-bottom:8px}
+.choice{width:100%;text-align:start;margin-bottom:12px;font-size:1rem;padding:16px}.choice b{margin-inline-end:10px;color:var(--blue)}
+.score,#hz{font-size:clamp(2rem,5vw,4rem);font-weight:800;color:var(--blue)}.votes{margin-top:25px}
+iframe{width:100%;display:block;height:calc(100dvh - 150px);background:white;border:1px solid var(--line);border-radius:14px}
+dialog{color:inherit;width:min(92%,500px);max-height:88dvh}dialog::backdrop{background:#10193469}
+#toast:not(:empty),#warn{background:#17263e;color:white;text-align:center;padding:14px}
+#toast:not(:empty){position:fixed;bottom:30px;left:50%;transform:translateX(-50%);border-radius:12px;z-index:5}
+.tuner{max-width:750px;text-align:center;margin:auto}
+.gauge{height:18px;margin:30px auto;position:relative;border-radius:20px;background:linear-gradient(to right,#ffbe88 37.5%,#80d5a0 37.5% 62.5%,#ffbe88 62.5%)}
+.gauge i{position:absolute;height:36px;width:6px;background:var(--ink);border-radius:6px;top:-9px;left:50%;transition:left .12s}
+[hidden]{display:none!important}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.numbers{grid-template-columns:1fr 1fr}.tool span{display:none}.filters{margin-top:22px}.filters h2{font-size:1.22rem}}
+@media(max-width:590px){header{min-height:67px;gap:4px}.brand{font-size:1.06rem;gap:5px}.logo{gap:2px}.logo i{width:6px;height:23px}.logo i:nth-child(2){height:19px}.logo i:first-child{height:14px}nav{gap:0}.tool{padding:8px}nav select{font-size:.8rem;max-width:98px;margin-inline-start:2px;padding:5px}.eyebrow{font-size:.67rem;letter-spacing:.03em}.filters .flex{gap:2px}.chip{font-size:.81rem;padding:7px}.card{padding:7px;border-radius:14px}.card h3{font-size:1rem;margin:12px 5px 6px}.card p,.foot{font-size:.79rem;margin-inline:5px}.tile{height:78px;padding:8px}.tile small{font-size:.69rem}.crumb b{font-size:.9rem;max-width:39%}.crumb{gap:5px}.crumb button{padding:9px;font-size:.8rem}h2{font-size:1.26rem}aside{padding:18px}}
+@media(max-width:380px){.brand{font-size:.94rem}.tool{padding:6px}nav select{max-width:86px}.grid{gap:8px}.chip{font-size:.73rem;padding:6px}.tile svg{width:39%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:590px){}
+:root{--ink:#193d73;--blue:#193d73;--paper:#eef5fc;--accent:#9ceadc;--line:color-mix(in srgb,var(--ink) 16%,white)}
+header,main{width:min(1100px,93%)}header{min-height:80px}.mark{display:grid;background:var(--ink);color:var(--accent);padding:8px;border-radius:13px}.mark svg{width:28px;height:28px}
+.brand{letter-spacing:-.025em;text-align:start}.mast{display:flex;gap:24px;justify-content:space-between;align-items:center;padding:26px 30px;background:var(--ink);border-radius:21px;margin:0 0 20px;color:white}
+.mast small{color:var(--accent);font:700 14px/1.5 Consolas,monospace;letter-spacing:.09em}
+.mast h1{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.03em;line-height:1.3;margin:6px 0 0;text-wrap:balance}
+.mast button{background:var(--accent);color:var(--ink);flex-shrink:0;padding:12px 22px}
+.mast button:hover:not(:disabled){background:white;color:var(--ink)}
+article{padding:clamp(20px,3.3vw,38px)}
+.layout{grid-template-columns:minmax(0,1.85fr) minmax(325px,1fr)}
+.layout article h2{margin:16px 0 22px}
+progress::-webkit-progress-value{background:var(--ink)}
+progress::-webkit-progress-bar{background:var(--paper)}
+article>progress{margin:12px 0 4px;height:7px}
+aside p{font-size:.82rem}aside h4,aside h4+small{display:none}
+article,aside{border-color:var(--line);box-shadow:0 3px 0 #00000005}
+.numbers{padding:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.primary:hover:not(:disabled),.choice:hover:not(:disabled){background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.choice{font-weight:500;min-height:56px}.choice b{background:var(--paper);padding:6px 10px;border-radius:7px}
+pre{background:var(--paper)}
+#code{background:#142132;color:#edfbff;min-height:170px;border-top:14px solid var(--ink);line-height:1.85}
+#trial,#model output{font:bold 1.55rem/1.8 Consolas,monospace;display:block;text-align:center}
+.coins,.cells,.ledger,.tokens{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 25px}
+.coins>span,.coins>em{display:grid;place-items:center;background:#ffdb70;width:58px;height:58px;border-radius:50%;border:4px double var(--ink);box-shadow:0 4px var(--ink);font:bold 1.4rem Georgia}
+.coins em{border-radius:6px;background:white;width:38px}
+.coins .blue,.coins .red{background:#719cff;width:28px;height:28px}.coins .red{background:#ff8281}.coins b{font:46px/1 system-ui}
+.cells span{flex:1;text-align:center;background:var(--paper);border-radius:9px;padding:12px 5px;font:bold 1.25rem Consolas}.cells small{display:block;font-size:.72rem;margin-top:6px}
+.samples code{display:block;padding:12px 0;border-bottom:1px dashed #c5ccd4}
+.tokens button{font:600 14px Consolas;background:var(--paper);padding:7px 10px;border-radius:7px}
+.tokens button:hover:not(:disabled){background:var(--accent)}
+#schema table{margin-top:10px;font:15px Consolas}#schema th,#schema td{padding:9px}#schema th{background:var(--ink);color:white}#schema td:last-child{background:var(--paper)}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:9px}.matrix label{border-radius:13px;background:var(--paper);margin:0;font-weight:bold;padding:14px 18px}.matrix label:first-child,.matrix label:last-child{background:var(--accent)}.matrix input{display:block;width:100%;font-size:1.6rem;font-weight:700;margin-top:5px}.matrix input:read-only{border:none;padding:0;background:none;appearance:textfield}
+.star>div{padding:9px 0;font-weight:600}.star b{display:inline-block;width:36px;line-height:36px;text-align:center;margin-inline-end:8px;background:var(--accent);border-radius:50%;font-family:Georgia}
+.clock button{font:700 1.16rem Consolas;background:var(--paper)}#draft{min-height:180px}
+.letter{padding:23px;margin:15px 0 20px;background:var(--paper);border-radius:13px;border-block-start:4px solid var(--ink)}
+.letter p{color:var(--ink);font:1.55rem/1.45 Georgia;margin-bottom:0}.letter b{background:var(--accent);padding:0 3px}
+.chat{display:flex;align-items:center;gap:12px;margin:10px 0 23px}.chat b{border-radius:50%;display:grid;place-items:center;background:var(--ink);color:white;width:45px;height:45px;flex-shrink:0}
+.chat p,.reply{font-weight:600;color:var(--ink);background:var(--accent);border-radius:21px 21px 21px 0;padding:14px 18px;margin:0}
+.reply{background:var(--paper);margin-bottom:20px;border-radius:21px 21px 0 21px;text-align:right}
+.path{display:grid;gap:4px}.path span{padding:8px;border-radius:7px}.now{background:var(--accent);font-weight:bold}#role{width:100%;margin:6px 0}
+.ledger>div{flex:1;background:var(--paper);padding:14px;border-radius:9px}
+.ledger strong{padding:0 12px;font-size:1.45rem}.ledger progress::-webkit-progress-bar{background:white}
+#model input{accent-color:var(--ink);display:block;width:100%;padding:0}#model b{float:inline-end}
+#model output{background:var(--accent);border-radius:12px}
+.tuner{padding-inline:6%;max-width:none}.tuner #hz{font-variant-numeric:tabular-nums;font-size:clamp(2.2rem,6vw,4.6rem);letter-spacing:-.04em}.tuner .primary{font-size:1.12rem;margin:18px 0}
+#ticks{display:flex;justify-content:space-between;font:14px Consolas;color:#526178}.gauge{margin-top:13px}
+@media(max-width:840px){.layout{display:flex;flex-direction:column}.layout>*{width:100%}.mast{flex-wrap:wrap;gap:12px;padding:18px}.mast button{padding:9px 14px}.mast small{font-size:12px}.mark svg{width:20px;height:20px}.brand{font-size:1rem}.cells{gap:3px}.cells span{padding:7px 1px;font-size:1rem}.cells small{font-size:.6rem}}
+@media(max-width:520px){header{min-height:70px}.mark{padding:5px}.brand{font-size:.9rem;line-height:1.2;flex:1}nav{flex-shrink:0}.tool{padding:6px}.mast h1{font-size:1.18rem}.mast{margin-bottom:12px}.matrix label{padding:11px}.clock button{font-size:1rem}.layout article h2{font-size:1.12rem}.tuner select{font-size:.84rem}.coins>span{height:40px;width:40px}.coins b{font-size:34px}.choice{font-size:.92rem}.letter{padding:15px}.letter p{font-size:1.24rem}}
+
+textarea#code{background:#142132;color:#eefaff}.samples code{overflow-wrap:anywhere}aside h4:has(+p){display:block}.mast small{letter-spacing:.06em}
+</style></head>
+<body><div id="top"></div><div id="warn" hidden></div><main></main><dialog></dialog><div id="toast" role="status"></div>
+<script>const PACK={};
+const UI={"cn":{"mic":"开启麦克风","target":"目标","hold":"保持 2 秒","quiet":"请持续唱一个舒适的音","ear":"音频仅在本机实时分析，不录制，不上传。","errmic":"无法使用麦克风。请检查授权或使用本地服务。","range":"音域","high":"偏高","low":"偏低","inTune":"音准合适","finishMic":"完成测音","autoStop":"离开页面或停留 60 秒会自动关闭麦克风。","stats":"使用统计","settings":"设置与存档","lang":"语言","rounds":"练习轮数","done":"已答","accuracy":"正确率","review":"错题复习","streak":"连续答对","today":"今日练习","saved":"已存本机","nosave":"存储不可用，请导出备份","empty":"还没有记录","next":"下一题","check":"提交答案","right":"正确","again":"再试一次","answer":"参考答案","hint":"提示","finish":"完成本轮","back":"返回","retry":"重新练习","skip":"跳过","close":"关闭","result":"本轮战报","history":"最近练习","export":"导出","restore":"导入","confirm":"确认替换","cancel":"取消","clear":"清除","invalid":"文件无效或版本不符","opt":"默认关闭。开启后只在本机按训练器统计近 30 天的次数。不含答案、代码、录音、存档或身份标识。","on":"开启本机统计","off":"关闭并清除","counts":"导出统计","submit":"自愿提交","sent":"已提交","fail":"提交失败，待提交次数仍保留","pending":"待提交","local":"当前仅本机统计，可自行导出。","online":"仅在点击后向本站提交尚未发送的次数，已合并的次数无法撤回。","opens":"打开","attempts":"作答","hits":"答对","sessions":"完成轮次","replays":"复习","reads":"测音页","minutes":"活跃分钟","returns":"跨日回访","like":"愿意再练","improve":"需要改进","stop":"停止","metric":"根据混淆矩阵计算指标。","pick":"选出最合适的回应。","answers":"接受小数或分数","type":"填写答案","tryCode":"运行并判题","output":"输出","tests":"测试","clearCode":"还原代码","key":"按数字键选择，也可以点选","talk":"先组织自己的回答，再看示例。","write":"在这里练习，草稿不会被保存","reveal":"查看示例","tick":"勾选你做到的要点","personal":"只用可以核实的经历，示例均为虚构。","time":"计时","example":"示例","why":"解析","practice":"练习","progress":"进度","round":"新一轮","noMore":"暂时没有错题","restart":"重新开始","countInfo":"这里显示事件次数，不代表独立人数。","replay":"再练一轮","giveup":"看答案","retryHint":"这道题会放入错题本。","selfnote":"按要点自评，全部满足记为通过。","mode":"模式","start":"开始练习","resume":"继续练习","subtitle":"实时看音高，稳住一个音","name":"唱准训练器","preview":"试运行"},"tw":{"mic":"開啟麥克風","target":"目標","hold":"保持 2 秒","quiet":"請持續唱一個舒適的音","ear":"音訊僅在本機實時分析，不錄製，不上傳。","errmic":"無法使用麥克風。請檢查授權或使用本地服務。","range":"音域","high":"偏高","low":"偏低","inTune":"音準合適","finishMic":"完成測音","autoStop":"離開頁面或停留 60 秒會自動關閉麥克風。","stats":"使用統計","settings":"設定與存檔","lang":"語言","rounds":"練習輪數","done":"已答","accuracy":"正確率","review":"錯題複習","streak":"連續答對","today":"今日練習","saved":"已存本機","nosave":"儲存不可用，請匯出備份","empty":"還沒有記錄","next":"下一題","check":"提交答案","right":"正確","again":"再試一次","answer":"參考答案","hint":"提示","finish":"完成本輪","back":"返回","retry":"重新練習","skip":"跳過","close":"關閉","result":"本輪戰報","history":"最近練習","export":"匯出","restore":"匯入","confirm":"確認替換","cancel":"取消","clear":"清除","invalid":"檔案無效或版本不符","opt":"預設關閉。開啟後只在本機按訓練器統計近 30 天的次數。不含答案、程式碼、錄音、存檔或身份標識。","on":"開啟本機統計","off":"關閉並清除","counts":"匯出統計","submit":"自願提交","sent":"已提交","fail":"提交失敗，待提交次數仍保留","pending":"待提交","local":"當前僅本機統計，可自行匯出。","online":"僅在點選後向本站提交尚未傳送的次數，已合併的次數無法撤回。","opens":"開啟","attempts":"作答","hits":"答對","sessions":"完成輪次","replays":"複習","reads":"測音頁","minutes":"活躍分鐘","returns":"跨日回訪","like":"願意再練","improve":"需要改進","stop":"停止","metric":"根據混淆矩陣計算指標。","pick":"選出最合適的回應。","answers":"接受小數或分數","type":"填寫答案","tryCode":"執行並判題","output":"輸出","tests":"測試","clearCode":"還原始碼","key":"按數字鍵選擇，也可以點選","talk":"先組織自己的回答，再看示例。","write":"在這裡練習，草稿不會被儲存","reveal":"檢視示例","tick":"勾選你做到的要點","personal":"只用可以核實的經歷，示例均為虛構。","time":"計時","example":"示例","why":"解析","practice":"練習","progress":"進度","round":"新一輪","noMore":"暫時沒有錯題","restart":"重新開始","countInfo":"這裡顯示事件次數，不代表獨立人數。","replay":"再練一輪","giveup":"看答案","retryHint":"這道題會放入錯題本。","selfnote":"按要點自評，全部滿足記為透過。","mode":"模式","start":"開始練習","resume":"繼續練習","subtitle":"實時看音高，穩住一個音","name":"唱準訓練器","preview":"試執行"},"en":{"mic":"Start microphone","target":"Target","hold":"Hold for 2 seconds","quiet":"Sing a comfortable steady note","ear":"Audio is analyzed on this device. Nothing is recorded or uploaded.","errmic":"Mic unavailable. Check permissions or use the local server.","range":"Range","high":"Sharp","low":"Flat","inTune":"In tune","finishMic":"Finish measurement","autoStop":"The microphone stops when you leave or after 60 seconds.","stats":"Usage stats","settings":"Settings & saves","lang":"Language","rounds":"Rounds","done":"Answered","accuracy":"Accuracy","review":"Review mistakes","streak":"Correct streak","today":"Today","saved":"Saved locally","nosave":"Storage unavailable. Export a backup.","empty":"No activity yet","next":"Next","check":"Check answer","right":"Correct","again":"Try again","answer":"Answer","hint":"Hint","finish":"Finish round","back":"Back","retry":"Retry","skip":"Skip","close":"Close","result":"Round report","history":"Recent rounds","export":"Export","restore":"Import","confirm":"Confirm replacement","cancel":"Cancel","clear":"Clear","invalid":"Invalid file or version","opt":"Off by default. Keeps 30 days of counts per trainer locally. No answers, code, recordings, saves or identifiers.","on":"Enable local stats","off":"Disable and erase","counts":"Export stats","submit":"Send counts","sent":"Sent","fail":"Send failed. Counts are still pending.","pending":"Pending","local":"Local only. Export if you wish.","online":"Only sends pending counts to this host when you click. Aggregated counts cannot be withdrawn.","opens":"Opens","attempts":"Attempts","hits":"Correct","sessions":"Rounds finished","replays":"Reviews","reads":"Meter views","minutes":"Active minutes","returns":"Return days","like":"Would reuse","improve":"Needs work","stop":"Stop","metric":"Calculate the metric from the confusion matrix.","pick":"Choose the best response.","answers":"Decimals or fractions accepted","type":"Enter your answer","tryCode":"Run and check","output":"Output","tests":"Tests","clearCode":"Reset code","key":"Press a number key or select an option","talk":"Plan your own response before reading the example.","write":"Practice here. Drafts are never saved.","reveal":"Show example","tick":"Check the points you covered","personal":"Use verifiable experiences. Examples are fictional.","time":"Timer","example":"Example","why":"Explanation","practice":"Practice","progress":"Progress","round":"New round","noMore":"No mistakes to review","restart":"Restart","countInfo":"Counts represent events, not unique people.","replay":"Another round","giveup":"Show answer","retryHint":"Added to your review list.","selfnote":"Self-assess your answer. Cover all points to pass.","mode":"Mode","start":"Start training","resume":"Resume","subtitle":"See and steady your pitch","name":"Pitch Hold","preview":"Preview"},"ja":{"mic":"マイク開始","target":"目標","hold":"2秒キープ","quiet":"楽な高さで声を伸ばしましょう","ear":"端末内で解析。録音も送信もしません。","errmic":"マイクの権限を確認するかローカルサーバーをお使いください。","range":"音域","high":"高い","low":"低い","inTune":"合っています","finishMic":"測定終了","autoStop":"退出時または60秒後にマイクは止まります。","stats":"利用統計","settings":"設定と保存","lang":"言語","rounds":"ラウンド","done":"回答数","accuracy":"正答率","review":"間違いを復習","streak":"連続正解","today":"今日","saved":"端末に保存済み","nosave":"保存できません。バックアップを出力してください。","empty":"記録なし","next":"次へ","check":"答え合わせ","right":"正解","again":"もう一度","answer":"解答","hint":"ヒント","finish":"終了","back":"戻る","retry":"再挑戦","skip":"スキップ","close":"閉じる","result":"今回の結果","history":"最近の練習","export":"書き出す","restore":"読み込む","confirm":"上書きする","cancel":"キャンセル","clear":"消去","invalid":"ファイルまたは版が無効です","opt":"初期設定はオフ。過去30日分の回数を端末に保存。回答、コード、音声、進捗、識別子は含みません。","on":"端末で集計する","off":"停止して消去","counts":"統計を出力","submit":"回数を送る","sent":"送信済み","fail":"送信失敗。未送信のままです。","pending":"未送信","local":"端末のみ。必要なら出力できます。","online":"クリック時に未送信分だけをこのサイトへ送ります。集計後は取り消せません。","opens":"起動","attempts":"回答","hits":"正解","sessions":"完了","replays":"復習","reads":"測定画面","minutes":"利用分数","returns":"再訪日数","like":"また使いたい","improve":"改善希望","stop":"停止","metric":"混同行列から指標を計算。","pick":"最適な返答を選んでください。","answers":"小数か分数","type":"解答を入力","tryCode":"実行して採点","output":"出力","tests":"テスト","clearCode":"コードを戻す","key":"数字キーかタップで選択","talk":"例を見る前に自分で考えましょう。","write":"下書きは保存されません。","reveal":"例を見る","tick":"できた項目にチェック","personal":"実体験を使いましょう。例は架空です。","time":"時間","example":"例","why":"解説","practice":"練習","progress":"進捗","round":"新しいラウンド","noMore":"復習する問題なし","restart":"最初から","countInfo":"人数ではなく回数です。","replay":"もう1回","giveup":"答えを見る","retryHint":"復習に追加しました。","selfnote":"自己採点です。全項目達成で合格。","mode":"モード","start":"練習する","resume":"続きから","subtitle":"声の高さを見て安定させる","name":"Pitch Hold","preview":"試す"},"ko":{"mic":"마이크 시작","target":"목표","hold":"2초 유지","quiet":"편안한 음을 일정하게 내세요","ear":"기기에서만 분석하며 녹음하거나 전송하지 않습니다.","errmic":"마이크 권한을 확인하거나 로컬 서버를 사용하세요.","range":"음역","high":"높음","low":"낮음","inTune":"정확함","finishMic":"측정 종료","autoStop":"나가거나 60초가 지나면 마이크가 꺼집니다.","stats":"사용 통계","settings":"설정과 저장","lang":"언어","rounds":"훈련 횟수","done":"응답","accuracy":"정답률","review":"오답 복습","streak":"연속 정답","today":"오늘","saved":"기기에 저장됨","nosave":"저장 불가. 백업을 내보내세요.","empty":"기록 없음","next":"다음","check":"정답 확인","right":"정답","again":"다시 시도","answer":"정답 보기","hint":"힌트","finish":"마치기","back":"뒤로","retry":"재도전","skip":"건너뛰기","close":"닫기","result":"결과","history":"최근 훈련","export":"내보내기","restore":"가져오기","confirm":"덮어쓰기","cancel":"취소","clear":"지우기","invalid":"잘못된 파일 또는 버전","opt":"기본값은 꺼짐입니다. 기기에서 훈련별 30일간 횟수만 집계합니다. 답, 코드, 녹음, 저장 내용, 식별자 제외.","on":"기기에서 집계","off":"끄고 삭제","counts":"통계 내보내기","submit":"횟수 보내기","sent":"전송됨","fail":"전송 실패. 대기 중입니다.","pending":"대기 중","local":"이 기기에만 보관하며 내보낼 수 있습니다.","online":"클릭하면 대기 중인 횟수만 이 사이트로 보냅니다. 집계 후 철회할 수 없습니다.","opens":"열기","attempts":"시도","hits":"정답","sessions":"완료","replays":"복습","reads":"측정 화면","minutes":"활동 시간(분)","returns":"재방문 일수","like":"다시 쓰고 싶음","improve":"개선 필요","stop":"중지","metric":"혼동 행렬에서 지표를 계산하세요.","pick":"가장 적절한 답을 고르세요.","answers":"소수 또는 분수","type":"답 입력","tryCode":"실행 및 채점","output":"출력","tests":"테스트","clearCode":"코드 초기화","key":"숫자 키 또는 터치로 선택","talk":"예시를 보기 전에 직접 답해 보세요.","write":"초안은 저장되지 않습니다.","reveal":"예시 보기","tick":"해당하는 항목 선택","personal":"실제 경험을 쓰세요. 예시는 허구입니다.","time":"타이머","example":"예시","why":"해설","practice":"연습","progress":"진행","round":"새 훈련","noMore":"복습할 오답 없음","restart":"다시 시작","countInfo":"사용자 수가 아닌 이벤트 횟수입니다.","replay":"한 번 더","giveup":"답 보기","retryHint":"복습 목록에 추가됨","selfnote":"자가 평가에서 모든 항목을 충족하면 통과합니다.","mode":"모드","start":"연습 시작","resume":"이어하기","subtitle":"목소리의 높이를 일정하게","name":"Pitch Hold","preview":"미리 실행"},"es":{"mic":"Activar micrófono","target":"Objetivo","hold":"Mantén 2 segundos","quiet":"Canta una nota cómoda y estable","ear":"Se analiza en tu dispositivo sin grabar ni enviar audio.","errmic":"Revisa los permisos del micrófono o usa el servidor local.","range":"Registro","high":"Agudo","low":"Grave","inTune":"Afinado","finishMic":"Terminar medición","autoStop":"El micrófono se apaga al salir o tras 60 segundos.","stats":"Estadísticas","settings":"Ajustes y datos","lang":"Idioma","rounds":"Rondas","done":"Respuestas","accuracy":"Aciertos","review":"Repasar errores","streak":"Racha","today":"Hoy","saved":"Guardado local","nosave":"Sin almacenamiento. Exporta una copia.","empty":"Sin actividad","next":"Siguiente","check":"Comprobar","right":"Correcto","again":"Inténtalo de nuevo","answer":"Respuesta","hint":"Pista","finish":"Terminar","back":"Volver","retry":"Reintentar","skip":"Omitir","close":"Cerrar","result":"Resultado","history":"Rondas recientes","export":"Exportar","restore":"Importar","confirm":"Confirmar sustitución","cancel":"Cancelar","clear":"Borrar","invalid":"Archivo o versión no válidos","opt":"Desactivado por defecto. Guarda recuentos locales por módulo durante 30 días. Excluye respuestas, código, audio, partidas e identificadores.","on":"Activar recuentos","off":"Desactivar y borrar","counts":"Exportar estadísticas","submit":"Enviar recuentos","sent":"Enviado","fail":"Error de envío. Los recuentos siguen pendientes.","pending":"Pendiente","local":"Solo local. Puedes exportar los datos.","online":"Solo se envían los recuentos pendientes a este sitio al pulsar. Una vez agregados no se pueden retirar.","opens":"Aperturas","attempts":"Intentos","hits":"Aciertos","sessions":"Rondas terminadas","replays":"Repasos","reads":"Medidor","minutes":"Minutos activos","returns":"Días de retorno","like":"Lo usaría de nuevo","improve":"Por mejorar","stop":"Parar","metric":"Calcula la métrica de la matriz de confusión.","pick":"Elige la mejor respuesta.","answers":"Decimales o fracciones","type":"Escribe la respuesta","tryCode":"Ejecutar y evaluar","output":"Salida","tests":"Pruebas","clearCode":"Restablecer código","key":"Pulsa un número o elige una opción","talk":"Piensa en tu respuesta antes de ver el ejemplo.","write":"El borrador no se guarda.","reveal":"Ver ejemplo","tick":"Marca lo que incluiste","personal":"Usa experiencias verificables. Los ejemplos son ficticios.","time":"Tiempo","example":"Ejemplo","why":"Explicación","practice":"Práctica","progress":"Progreso","round":"Otra ronda","noMore":"No hay errores","restart":"Reiniciar","countInfo":"Son eventos, no usuarios únicos.","replay":"Otra ronda","giveup":"Ver respuesta","retryHint":"Añadido al repaso.","selfnote":"Autoevaluación. Cubre todos los puntos para aprobar.","mode":"Modo","start":"Empezar","resume":"Continuar","subtitle":"Visualiza y estabiliza tu voz","name":"Pitch Hold","preview":"Probar"},"fr":{"mic":"Activer le micro","target":"Cible","hold":"Tenir 2 secondes","quiet":"Tenez une note confortable","ear":"Analyse sur cet appareil sans enregistrement ni envoi.","errmic":"Vérifiez les permissions du micro ou utilisez le serveur local.","range":"Registre","high":"Trop haut","low":"Trop bas","inTune":"Juste","finishMic":"Fin de mesure","autoStop":"Le micro se coupe après 60 secondes ou à la sortie.","stats":"Statistiques","settings":"Options et données","lang":"Langue","rounds":"Séries","done":"Réponses","accuracy":"Réussite","review":"Revoir les erreurs","streak":"Série de succès","today":"Aujourd’hui","saved":"Sauvegarde locale","nosave":"Stockage indisponible. Exportez une copie.","empty":"Aucune activité","next":"Suite","check":"Vérifier","right":"Correct","again":"Réessayez","answer":"Réponse","hint":"Indice","finish":"Terminer","back":"Retour","retry":"Réessayer","skip":"Passer","close":"Fermer","result":"Bilan","history":"Séries récentes","export":"Exporter","restore":"Importer","confirm":"Confirmer le remplacement","cancel":"Annuler","clear":"Effacer","invalid":"Fichier ou version non valide","opt":"Désactivé par défaut. Compteurs locaux sur 30 jours par atelier. Sans réponses, code, audio, sauvegardes ni identifiants.","on":"Activer le suivi local","off":"Désactiver et effacer","counts":"Exporter les statistiques","submit":"Envoyer les compteurs","sent":"Envoyé","fail":"Échec de l’envoi. Compteurs en attente.","pending":"En attente","local":"Local uniquement. Export facultatif.","online":"Seuls les compteurs en attente sont envoyés à ce site au clic. Les totaux ne peuvent plus être retirés.","opens":"Ouvertures","attempts":"Essais","hits":"Réussites","sessions":"Séries finies","replays":"Révisions","reads":"Accordeur","minutes":"Minutes actives","returns":"Jours de retour","like":"À réutiliser","improve":"À améliorer","stop":"Arrêter","metric":"Calculez la mesure à partir de la matrice de confusion.","pick":"Choisissez la meilleure réponse.","answers":"Décimales ou fractions","type":"Votre réponse","tryCode":"Exécuter et vérifier","output":"Résultat","tests":"Tests","clearCode":"Réinitialiser le code","key":"Appuyez sur un chiffre ou sélectionnez une option","talk":"Préparez votre réponse avant de lire l’exemple.","write":"Le brouillon ne sera pas conservé.","reveal":"Voir l’exemple","tick":"Cochez les points abordés","personal":"Utilisez des faits vérifiables. Les exemples sont fictifs.","time":"Chrono","example":"Exemple","why":"Explication","practice":"Exercice","progress":"Progression","round":"Nouvelle série","noMore":"Aucune erreur","restart":"Recommencer","countInfo":"Ce sont des événements, pas des visiteurs uniques.","replay":"Autre série","giveup":"Voir la réponse","retryHint":"Ajouté aux révisions.","selfnote":"Autoévaluation. Couvrez tous les points pour réussir.","mode":"Mode","start":"Commencer","resume":"Reprendre","subtitle":"Visualiser et stabiliser la voix","name":"Pitch Hold","preview":"Essayer"},"de":{"mic":"Mikrofon starten","target":"Ziel","hold":"2 Sekunden halten","quiet":"Singe einen angenehmen, gleichmäßigen Ton","ear":"Lokale Analyse ohne Aufnahme oder Upload.","errmic":"Mikrofonrechte prüfen oder lokalen Server nutzen.","range":"Umfang","high":"Zu hoch","low":"Zu tief","inTune":"Stimmt","finishMic":"Messung beenden","autoStop":"Das Mikrofon stoppt beim Verlassen oder nach 60 Sekunden.","stats":"Nutzung","settings":"Optionen und Daten","lang":"Sprache","rounds":"Runden","done":"Antworten","accuracy":"Trefferquote","review":"Fehler üben","streak":"Richtig in Folge","today":"Heute","saved":"Lokal gespeichert","nosave":"Speicher fehlt. Sicherung exportieren.","empty":"Noch keine Daten","next":"Weiter","check":"Prüfen","right":"Richtig","again":"Noch einmal","answer":"Lösung","hint":"Tipp","finish":"Abschließen","back":"Zurück","retry":"Wiederholen","skip":"Überspringen","close":"Schließen","result":"Ergebnis","history":"Letzte Runden","export":"Exportieren","restore":"Importieren","confirm":"Ersetzen bestätigen","cancel":"Abbrechen","clear":"Löschen","invalid":"Ungültige Datei oder Version","opt":"Standardmäßig aus. Lokale Zähler pro Training für 30 Tage. Ohne Antworten, Code, Audio, Spielstände oder Kennungen.","on":"Lokal zählen","off":"Abschalten und löschen","counts":"Statistik exportieren","submit":"Zähler senden","sent":"Gesendet","fail":"Versand fehlgeschlagen. Zähler bleiben offen.","pending":"Offen","local":"Nur lokal. Export möglich.","online":"Nur offene Zähler werden per Klick an diese Website gesendet. Summen lassen sich nicht zurückziehen.","opens":"Aufrufe","attempts":"Versuche","hits":"Treffer","sessions":"Fertige Runden","replays":"Wiederholungen","reads":"Messansicht","minutes":"Aktive Minuten","returns":"Rückkehrtage","like":"Wieder nutzen","improve":"Verbessern","stop":"Stopp","metric":"Berechne die Kennzahl aus der Konfusionsmatrix.","pick":"Wähle die beste Antwort.","answers":"Dezimalzahl oder Bruch","type":"Deine Antwort","tryCode":"Ausführen und prüfen","output":"Ausgabe","tests":"Tests","clearCode":"Code zurücksetzen","key":"Ziffer drücken oder Option wählen","talk":"Formuliere vor dem Lesen eine eigene Antwort.","write":"Entwürfe werden nicht gespeichert.","reveal":"Beispiel zeigen","tick":"Erfüllte Punkte markieren","personal":"Nutze belegbare Erfahrungen. Beispiele sind erfunden.","time":"Zeit","example":"Beispiel","why":"Erklärung","practice":"Übung","progress":"Fortschritt","round":"Neue Runde","noMore":"Keine Fehler","restart":"Neustart","countInfo":"Gezählt werden Ereignisse, keine Personen.","replay":"Weitere Runde","giveup":"Lösung zeigen","retryHint":"Zur Wiederholung hinzugefügt.","selfnote":"Selbstbewertung. Alle Punkte sind zum Bestehen nötig.","mode":"Modus","start":"Loslegen","resume":"Fortsetzen","subtitle":"Tonhöhe sehen und halten","name":"Pitch Hold","preview":"Testlauf"},"pt":{"mic":"Ativar microfone","target":"Alvo","hold":"Segure por 2 segundos","quiet":"Cante uma nota confortável e estável","ear":"Análise neste dispositivo sem gravar ou enviar áudio.","errmic":"Confira a permissão do microfone ou use o servidor local.","range":"Extensão","high":"Agudo","low":"Grave","inTune":"Afinado","finishMic":"Finalizar medição","autoStop":"O microfone desliga ao sair ou após 60 segundos.","stats":"Estatísticas","settings":"Ajustes e dados","lang":"Idioma","rounds":"Rodadas","done":"Respostas","accuracy":"Acertos","review":"Revisar erros","streak":"Sequência de acertos","today":"Hoje","saved":"Salvo no dispositivo","nosave":"Sem armazenamento. Exporte uma cópia.","empty":"Sem atividade","next":"Próxima","check":"Verificar","right":"Correto","again":"Tente novamente","answer":"Resposta","hint":"Dica","finish":"Concluir","back":"Voltar","retry":"Repetir","skip":"Pular","close":"Fechar","result":"Resultado","history":"Rodadas recentes","export":"Exportar","restore":"Importar","confirm":"Confirmar substituição","cancel":"Cancelar","clear":"Apagar","invalid":"Arquivo ou versão inválidos","opt":"Desativado por padrão. Contagens locais por treino durante 30 dias. Sem respostas, código, áudio, progresso ou identificadores.","on":"Ativar contagens","off":"Desativar e apagar","counts":"Exportar estatísticas","submit":"Enviar contagens","sent":"Enviado","fail":"Falha no envio. Contagens pendentes.","pending":"Pendente","local":"Somente local. Exportação opcional.","online":"Somente as contagens pendentes são enviadas a este site ao clicar. Os totais não podem ser retirados.","opens":"Aberturas","attempts":"Tentativas","hits":"Acertos","sessions":"Rodadas concluídas","replays":"Revisões","reads":"Afinador","minutes":"Minutos ativos","returns":"Dias de retorno","like":"Usaria de novo","improve":"Precisa melhorar","stop":"Parar","metric":"Calcule a métrica pela matriz de confusão.","pick":"Escolha a melhor resposta.","answers":"Decimais ou frações","type":"Sua resposta","tryCode":"Executar e avaliar","output":"Saída","tests":"Testes","clearCode":"Restaurar código","key":"Digite um número ou escolha uma opção","talk":"Pense na resposta antes de ler o exemplo.","write":"Rascunhos não são salvos.","reveal":"Ver exemplo","tick":"Marque os pontos abordados","personal":"Use experiências verificáveis. Exemplos fictícios.","time":"Tempo","example":"Exemplo","why":"Explicação","practice":"Prática","progress":"Progresso","round":"Nova rodada","noMore":"Sem erros","restart":"Reiniciar","countInfo":"Contagem de eventos, sem identificar pessoas.","replay":"Outra rodada","giveup":"Ver resposta","retryHint":"Adicionado à revisão.","selfnote":"Autoavaliação. Cumpra todos os pontos para passar.","mode":"Modo","start":"Começar","resume":"Retomar","subtitle":"Visualize e estabilize sua voz","name":"Pitch Hold","preview":"Testar"},"ru":{"mic":"Включить микрофон","target":"Цель","hold":"Удерживайте 2 секунды","quiet":"Пойте ровно на удобной высоте","ear":"Анализ на устройстве без записи и передачи.","errmic":"Проверьте доступ к микрофону или используйте локальный сервер.","range":"Диапазон","high":"Выше","low":"Ниже","inTune":"Точно","finishMic":"Закончить замер","autoStop":"Микрофон отключается при выходе или через 60 секунд.","stats":"Статистика","settings":"Данные и настройки","lang":"Язык","rounds":"Раунды","done":"Ответы","accuracy":"Точность","review":"Повторить ошибки","streak":"Верно подряд","today":"Сегодня","saved":"Сохранено локально","nosave":"Нет доступа к памяти. Экспортируйте копию.","empty":"Нет данных","next":"Далее","check":"Проверить","right":"Верно","again":"Ещё раз","answer":"Ответ","hint":"Подсказка","finish":"Завершить","back":"Назад","retry":"Повторить","skip":"Пропустить","close":"Закрыть","result":"Итоги","history":"Последние раунды","export":"Экспорт","restore":"Импорт","confirm":"Подтвердить замену","cancel":"Отмена","clear":"Очистить","invalid":"Неверный файл или версия","opt":"По умолчанию выключено. Локальные счётчики по тренажёрам за 30 дней. Без ответов, кода, звука, сохранений и идентификаторов.","on":"Включить подсчёт","off":"Выключить и удалить","counts":"Экспорт статистики","submit":"Отправить счётчики","sent":"Отправлено","fail":"Ошибка отправки. Данные ожидают отправки.","pending":"Ожидает","local":"Только локально. Возможен экспорт.","online":"По нажатию отправляются только новые счётчики на этот сайт. Изъять их из общей суммы нельзя.","opens":"Открытия","attempts":"Попытки","hits":"Верно","sessions":"Раунды завершены","replays":"Повторы","reads":"Измеритель","minutes":"Активные минуты","returns":"Дни возврата","like":"Воспользуюсь снова","improve":"Нужна доработка","stop":"Стоп","metric":"Вычислите метрику по матрице ошибок.","pick":"Выберите лучший ответ.","answers":"Десятичная или обычная дробь","type":"Ваш ответ","tryCode":"Запустить и проверить","output":"Вывод","tests":"Тесты","clearCode":"Сбросить код","key":"Нажмите цифру или выберите вариант","talk":"Подготовьте ответ до чтения примера.","write":"Черновики не сохраняются.","reveal":"Показать пример","tick":"Отметьте выполненные пункты","personal":"Используйте реальные факты. Примеры вымышлены.","time":"Время","example":"Пример","why":"Разбор","practice":"Практика","progress":"Прогресс","round":"Новый раунд","noMore":"Ошибок нет","restart":"Сначала","countInfo":"Считаются события, а не уникальные люди.","replay":"Ещё раунд","giveup":"Показать ответ","retryHint":"Добавлено к повторению.","selfnote":"Самооценка. Выполните все пункты для зачёта.","mode":"Режим","start":"Начать","resume":"Продолжить","subtitle":"Удерживайте высоту звука","name":"Pitch Hold","preview":"Проверить вывод"},"ar":{"mic":"تشغيل الميكروفون","target":"الهدف","hold":"اثبت لثانيتين","quiet":"غنّ نغمة مريحة وثابتة","ear":"يتم التحليل على جهازك دون تسجيل أو رفع.","errmic":"راجع إذن الميكروفون أو استخدم الخادم المحلي.","range":"النطاق","high":"مرتفع","low":"منخفض","inTune":"مضبوط","finishMic":"إنهاء القياس","autoStop":"يتوقف الميكروفون عند المغادرة أو بعد 60 ثانية.","stats":"إحصاءات الاستخدام","settings":"الإعدادات والحفظ","lang":"اللغة","rounds":"الجولات","done":"الإجابات","accuracy":"الدقة","review":"مراجعة الأخطاء","streak":"إجابات صحيحة متتالية","today":"اليوم","saved":"محفوظ محليًا","nosave":"التخزين غير متاح. صدّر نسخة احتياطية.","empty":"لا يوجد نشاط","next":"التالي","check":"تحقق","right":"صحيح","again":"حاول مجددًا","answer":"الإجابة","hint":"تلميح","finish":"إنهاء الجولة","back":"رجوع","retry":"إعادة المحاولة","skip":"تخطّ","close":"إغلاق","result":"النتيجة","history":"آخر الجولات","export":"تصدير","restore":"استيراد","confirm":"تأكيد الاستبدال","cancel":"إلغاء","clear":"مسح","invalid":"ملف أو إصدار غير صالح","opt":"معطّلة افتراضيًا. تحفظ أعداد كل تدريب محليًا لمدة 30 يومًا دون الإجابات أو الشفرة أو الصوت أو بيانات التقدم أو المعرّفات.","on":"تفعيل العد محليًا","off":"تعطيل ومسح","counts":"تصدير الإحصاءات","submit":"إرسال الأعداد","sent":"تم الإرسال","fail":"فشل الإرسال. الأعداد لا تزال معلقة.","pending":"معلق","local":"محلي فقط مع خيار التصدير.","online":"عند النقر ترسل الأعداد المعلقة فقط إلى هذا الموقع. لا يمكن سحبها بعد الجمع.","opens":"مرات الفتح","attempts":"المحاولات","hits":"الصحيحة","sessions":"جولات مكتملة","replays":"المراجعات","reads":"صفحة القياس","minutes":"دقائق النشاط","returns":"أيام العودة","like":"سأستخدمه مجددًا","improve":"يحتاج تحسينًا","stop":"إيقاف","metric":"احسب المقياس من مصفوفة الالتباس.","pick":"اختر أفضل رد.","answers":"أعداد عشرية أو كسور","type":"أدخل إجابتك","tryCode":"تشغيل وتحقق","output":"المخرج","tests":"الاختبارات","clearCode":"استعادة الشفرة","key":"اضغط رقمًا أو اختر إجابة","talk":"حضّر إجابتك قبل قراءة المثال.","write":"لا تحفظ المسودات.","reveal":"عرض المثال","tick":"حدد النقاط التي تناولتها","personal":"استخدم تجارب حقيقية. الأمثلة خيالية.","time":"المؤقت","example":"مثال","why":"الشرح","practice":"تمرين","progress":"التقدم","round":"جولة جديدة","noMore":"لا أخطاء للمراجعة","restart":"إعادة البدء","countInfo":"هذه أعداد أحداث وليست أعداد أشخاص فريدين.","replay":"جولة أخرى","giveup":"عرض الإجابة","retryHint":"أضيف إلى المراجعة.","selfnote":"قيّم نفسك. غطّ جميع النقاط للنجاح.","mode":"الوضع","start":"ابدأ التدريب","resume":"متابعة","subtitle":"راقب طبقة صوتك وثبّتها","name":"Pitch Hold","preview":"تجربة"}};
+
+const PRODUCT='pitch-hold';
+const tracks=[PRODUCT];
+const icons=['M5 20v4 M11 12v20 M18 5v34 M25 15v14 M32 8v28 M39 19v6'];
+function glyph(i){return '<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" d="'+icons[i]+'"/></svg>'}
+const E=v=>String(v).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+function rng(v){return ()=>{v=(Math.imul(v,1664525)+1013904223)>>>0;return v/4294967296}}
+function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const dims=[6,6,6,6,6,12,6,10,6,6];
+function generate(i,seed){
+ const v=seed%dims[i],r=rng(Math.imul(seed+13,317701)),n=(b=6)=>Math.floor(r()*b)+1;
+ const num=(prompt,ans,eq,extra='')=>({kind:'number',prompt,ans,eq,extra});
+ const h=[220,330,440,196,262,294][v],det=[-40,0,35][n(3)-1];
+ return {kind:'pick',prompt:t('target')+' ± 15 ¢',ask:h+' Hz  →  '+(h*Math.pow(2,det/1200)).toFixed(1)+' Hz',correct:t(det===0?'inTune':det<0?'low':'high'),opts:['low','inTune','high'].map(k=>t(k)),why:'1200 × log₂(f / '+h+') ≈ '+det+' ¢'}
+}
+function makeSet(i){const pool=shuffle(Array.from({length:dims[i]},(_,j)=>j));return topics(pool).slice(0,5).map(v=>Math.floor(Math.random()*1000000)*dims[i]+v)}
+function asNumber(s){
+ s=s.trim().normalize('NFKC').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[٫,]/g,'.').replace('−','-').replace('٪','%')
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:\/\d+\.?\d*|%)?$/.test(s))return NaN;
+ if(s.endsWith('%'))return +s.slice(0,-1)/100
+ const [a,b=1]=s.split('/');return a/b
+}
+
+const NOTE = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const KEYN = ['C', '#C', 'D', '♭E', 'E', 'F', '#F', 'G', '♭A', 'A', '♭B', 'B'];
+const JP = ['1', '#1', '2', '♭3', '3', '4', '#4', '5', '#5', '6', '♭7', '7'];
+const SOL = ['do', 'di', 're', 'me', 'mi', 'fa', 'fi', 'sol', 'si', 'la', 'te', 'ti'];
+const m2f = m => 440 * Math.pow(2, (m - 69) / 12);
+const f2m = f => 69 + 12 * Math.log2(f / 440);
+const pc = m => ((Math.round(m) % 12) + 12) % 12;
+const nname = m => NOTE[pc(m)] + (Math.floor(Math.round(m) / 12) - 1);
+function createYin(N) {
+  const W = N >> 1;
+  const d = new Float64Array(W + 2), cm = new Float64Array(W + 2);
+  return function (x, sr, fmin, fmax, thr) {
+    const tMin = Math.max(2, Math.floor(sr / fmax));
+    const tMax = Math.min(W - 1, Math.ceil(sr / fmin));
+    for (let t = 1; t <= tMax + 1; t++) {
+      let s = 0;
+      for (let j = 0; j < W; j++) { const v = x[j] - x[j + t]; s += v * v; }
+      d[t] = s;
+    }
+    cm[0] = 1; let run = 0;
+    for (let t = 1; t <= tMax + 1; t++) { run += d[t]; cm[t] = run > 0 ? d[t] * t / run : 1; }
+    let tau = -1;
+    for (let t = tMin; t <= tMax; t++) {
+      if (cm[t] < thr) { while (t + 1 <= tMax && cm[t + 1] < cm[t]) t++; tau = t; break; }
+    }
+    if (tau < 0) {
+      let mv = Infinity, mt = -1;
+      for (let t = tMin; t <= tMax; t++) if (cm[t] < mv) { mv = cm[t]; mt = t; }
+      if (mt < 0 || mv > 0.45) return { f: 0, conf: mt < 0 ? 0 : 1 - Math.min(1, mv) };
+      tau = mt;
+    }
+    let bt = tau;
+    if (tau > 1 && tau <= tMax) {
+      const a = cm[tau - 1], b = cm[tau], c = cm[tau + 1];
+      const den = a - 2 * b + c;
+      if (den > 1e-12) bt = tau + 0.5 * (a - c) / den;
+    }
+    return { f: sr / bt, conf: 1 - cm[tau] };
+  };
+}
+function decimate(raw, dec, out) {
+  const N = out.length;
+  for (let i = 0; i < N; i++) { let s = 0; const b = i * dec; for (let k = 0; k < dec; k++) s += raw[b + k]; out[i] = s / dec; }
+  return out;
+}
+function rmsOf(a) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; return Math.sqrt(s / a.length); }
+
+'use strict';
+const $=s=>document.querySelector(s);
+const codes=['zh-CN','zh-TW','en','ja','ko','es','fr','de','pt','ru','ar'],langs=Object.keys(UI);
+const names=['简体中文','繁體中文','English','日本語','한국어','Español','Français','Deutsch','Português','Русский','العربية'];
+const box={
+ get(k){try{return JSON.parse(localStorage.getItem('pitch-hold.rc2.'+k))}catch{return null}},
+ set(k,v){try{localStorage.setItem('pitch-hold.rc2.'+k,JSON.stringify(v));return true}catch{return false}},
+ del(k){try{localStorage.removeItem('pitch-hold.rc2.'+k)}catch{}}
+};
+const preferred=navigator.language.toLowerCase();
+let lang=box.get('language')||(/^zh/.test(preferred)?(/tw|hk|hant/.test(preferred)?'tw':'cn'):preferred.split('-')[0]);
+if(!langs.includes(lang))lang='en';
+function t(k,values={}){return (UI[lang][k]||UI.en[k]||k).replace(/\{(\w+)\}/g,(_,x)=>values[x]??'')}
+const day=()=>Math.floor(Date.now()/86400000);
+const validInt=(v,max=10000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+const blank=()=>({rounds:0,attempts:0,hits:0,streak:0,last:0,daily:0,review:[],run:null,history:[]});
+function validate(v){
+ if(v?.format!=='pitch-hold.progress.1'||!Array.isArray(v.skills)||v.skills.length!==1)throw Error();
+ let acc=[];
+ for(const s of v.skills){
+  let clean=blank();
+  for(const k of ['rounds','attempts','hits','streak','last','daily']){
+   if(!validInt(s[k]))throw Error();
+   clean[k]=s[k]
+  }
+  if(s.hits>s.attempts||s.streak>s.hits||s.daily>s.attempts||s.rounds>s.attempts)throw Error();
+  const seeds=(a,m)=>Array.isArray(a)&&a.length<=m&&a.every(x=>validInt(x,12000000));
+  if(!seeds(s.review,60)||new Set(s.review).size!==s.review.length)throw Error()
+  clean.review=s.review;
+  if(!Array.isArray(s.history)||s.history.length>8)throw Error()
+  clean.history=s.history.map(a=>{
+   if(!Array.isArray(a)||a.length!==3||!validInt(a[0],100000)||!validInt(a[1],5)||!validInt(a[2],5)||a[2]===0||a[1]>a[2])throw Error()
+   return a
+  })
+  if(s.run){
+   const {deck,idx,hits,review,feedback}=s.run
+   if(!seeds(deck,5)||!deck.length||!validInt(idx,deck.length-1)||!validInt(hits,idx+Number(feedback===true))||typeof review!=='boolean'||![true,false,null].includes(feedback))throw Error();
+   clean.run={deck,idx,hits,review,feedback}
+  }
+  acc.push(clean)
+ }
+ return acc
+}
+let saved=true,skills=tracks.map(blank),blocked=false;
+try{const old=box.get('progress');if(old)skills=validate(old)}catch{blocked=true}
+const savePacket=()=>({format:'pitch-hold.progress.1',skills});
+function save(){saved=!blocked&&box.set('progress',savePacket());if(!saved&&$('#warn'))$('#warn').hidden=false}
+save();
+const statKeys='opens attempts hits sessions replays reads minutes returns like improve'.split(' ');
+const zeros=()=>Array(10).fill(0);
+const emptyTable=()=>tracks.map(zeros);
+const goodTable=x=>Array.isArray(x)&&x.length===1&&x.every(a=>Array.isArray(a)&&a.length===10&&a.every(i=>validInt(i,1000000)));
+let usage=box.get('stats'),server=false,busy=false,active=Date.now();
+function prune(){
+ if(!usage||typeof usage!=='object'||Array.isArray(usage)){usage=null;return}
+ for(const k in usage){
+  if(!/^\d+$/.test(k)||Number(k)<day()-29||Number(k)>day()||!goodTable(usage[k]?.all)||!goodTable(usage[k]?.left))delete usage[k]
+ }
+}
+if(usage&&(!Object.getPrototypeOf(usage)||Array.isArray(usage)||typeof usage!=='object'))usage=null;
+prune();if(usage)box.set('stats',usage)
+function count(i,event){
+ if(!usage||i==null||i<0||i>0||!statKeys.includes(event))return
+ const next=box.get('stats');
+ if(!next||typeof next!=='object'||Array.isArray(next)){usage=null;return}
+ usage=next;prune();
+ let a=usage[day()]??={all:emptyTable(),left:emptyTable()};
+ const j=statKeys.indexOf(event)
+ if(event==='opens'&&a.all[i][0]===0&&Object.values(usage).some(x=>x.all[i][0]>0))countCore(i,7,a);
+ countCore(i,j,a);
+ if(!box.set('stats',usage))usage=null
+}
+function countCore(i,j,a){if(a.all[i][j]<1000000){a.all[i][j]++;a.left[i][j]++}}
+function totals(k='all'){
+ prune();const r=emptyTable()
+ for(let d of Object.values(usage||{}))d[k].forEach((a,i)=>a.forEach((n,j)=>r[i][j]+=n))
+ return r
+}
+const statsPacket=k=>({product:'pitch-hold',version:1,counts:totals(k)});
+function toggleCounts(on,i){
+ if(!on){usage=null;box.del('stats');return}
+ if(box.set('stats',{})){usage={};if(i!=null)count(i,'opens')}
+ else msg(t('nosave'))
+}
+addEventListener('storage',e=>{if(e.key==='pitch-hold.rc2.stats'||e.key===null){usage=box.get('stats');prune();if(panel==='stats')popup('stats')}})
+for(const key of ['pointerdown','keydown','scroll','touchstart'])addEventListener(key,()=>active=Date.now(),{passive:true})
+setInterval(()=>{if(!document.hidden&&Date.now()-active<60000&&['course','book','tuner'].includes(view))count(current,'minutes')},60000)
+if(location.protocol.startsWith('http')&&document.querySelector('meta[name="playtest"]'))fetch('/api/status',{credentials:'omit',redirect:'error'}).then(r=>r.json()).then(a=>{server=a.product==='pitch-hold'&&a.submit;if(panel==='stats')popup('stats')}).catch(()=>{})
+async function sendStats(){
+ if(busy||!server||!usage)return;
+ const body=statsPacket('left'),snap=JSON.parse(JSON.stringify(usage))
+ if(!body.counts.flat().some(Boolean))return
+ busy=true;popup('stats')
+ let ok=false;
+ try{
+  const res=await fetch('/api/counts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)})
+  if(!res.ok||!(await res.json()).ok)throw Error()
+  const fresh=box.get('stats');
+  if(fresh&&usage){
+   usage=fresh;prune()
+   for(let k in snap)if(usage[k])snap[k].left.forEach((a,i)=>a.forEach((v,j)=>usage[k].left[i][j]=Math.max(0,usage[k].left[i][j]-v)))
+   box.set('stats',usage)
+  }
+  ok=true
+ }catch{}finally{busy=false;if(panel==='stats')popup('stats');msg(t(ok?'sent':'fail'))}
+}
+
+let view='home',current=0,panel='',q=null,detail='',job=null,epoch=0,mic=null,report=null;
+const main=$('main'),dialog=$('dialog');
+const button=(label,action,cls='',extra='')=>`<button type="button" class="${cls}" data-do="${action}" ${extra}>${label}</button>`;
+const pct=s=>s.attempts?Math.round(100*s.hits/s.attempts)+'%':'—';
+const run=()=>skills[current]?.run;
+const block=(k,v)=>`<div><small>${t(k)}</small><strong>${v}</strong></div>`;
+const sym=(d)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
+function msg(v){const x=$('#toast');x.textContent=v;clearTimeout(msg.handle);msg.handle=setTimeout(()=>x.textContent='',3300)}
+function nav(){
+ document.documentElement.lang=codes[langs.indexOf(lang)];document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ document.title=t('name')+' · '+t('subtitle')
+ $('#warn').textContent=t('nosave');$('#warn').hidden=saved
+ $('#top').innerHTML=`<header>${button('<span class="mark">'+glyph(0)+'</span><span>'+t('name')+'</span>','home','brand')}
+ <nav>${button(sym('M4 20V12M11 20V4M18 20V8')+'<span>'+t('stats')+'</span>','stats','tool','aria-label="'+t('stats')+'" title="'+t('stats')+'"')}
+ ${button(sym('M3 6h9m4 0h5M3 17h5m4 0h9M12 3v6h4V3zM8 14v6h4v-6z'),'settings','tool','aria-label="'+t('settings')+'" title="'+t('settings')+'"')}
+ <select aria-label="${t('lang')}" id="lang" dir="ltr">${langs.map((k,i)=>`<option value="${k}" ${k===lang?'selected':''}>${names[i]}</option>`).join('')}</select></nav></header>`
+}
+function home(){
+ cleanup();report=null;nav()
+ tuner()
+}
+function cleanup(){
+ ++epoch;stopMic()
+ if(job){job.terminate();job=null}
+ if($('iframe'))$('iframe').remove()
+ detail=''
+}
+function newRun(review){
+ const s=skills[current]
+ if(review&&!s.review.length)return
+ if(s.run&&(s.run.idx||s.run.feedback!==null)&&!confirm(t('restart')+'?'))return
+ cleanup();if(review)count(current,'replays')
+ s.run={review,deck:review?s.review.slice(0,5):makeSet(9),idx:0,hits:0,feedback:null}
+ report=null;save();course()
+}
+const explanation=q=>q.kind==='number'?q.eq+' = '+Number(q.ans.toFixed(6)):q.kind==='pick'?q.correct+'\n'+q.why:q.sample||q.solution;
+function exercise(r){
+ const answered=r.feedback!==null
+ let html=`<div class="line"><b>${t(r.review?'review':'practice')} </b><b dir="ltr">${r.idx+1} / ${r.deck.length}</b></div><progress max="${r.deck.length}" value="${r.idx+Number(answered)}"></progress><h2>${E(q.prompt)}</h2>`
+ html+=custom(q,answered)
+ if(answered)return html+`<div class="feedback ${r.feedback?'yes':''}" role="status"><h3>${r.feedback?'✓ '+t('right'):'↻ '+t('retryHint')}</h3>${detail?'<p dir="auto">'+E(detail)+'</p>':''}<small>${t('answer')}</small><pre>${E(explanation(q))}</pre></div>${after(q)}
+ <div class="flex">${button(t(r.idx+1===r.deck.length?'finish':'next')+' →','next','primary')}${!r.feedback?button(t('retry'),'retry'):''}</div>`
+ if(q.kind==='pick')return html+q.opts.map((v,j)=>button('<b>'+(j+1)+'</b> '+E(v),'pick:'+j,'choice')).join('')+'<small>'+t('key')+'</small>'
+ throw Error('Invalid task')
+}
+function course(){
+ view='course';nav();const i=current,s=skills[i],r=run()
+ if(r)q=generate(9,r.deck[r.idx])
+ main.innerHTML=`${banner()}
+ <div class="layout"><article>${r?exercise(r):`<h2>${t('result')}</h2><div class="score">${report.hits} / ${report.deck.length}</div><p>${t('review')} · ${s.review.length}</p>${button(t('replay'),'new','primary')}${usage?'<div class="flex votes">'+button('♡ '+t('like'),'like')+button('↻ '+t('improve'),'improve')+'</div>':''}`}
+ ${r&&r.feedback===null&&!q.sets?button(t('giveup'),'skip','link'):''}</article>
+ <aside>${widget(r)}
+ <div class="numbers">${block('today',s.last===day()?s.daily:0)+block('accuracy',pct(s))+block('streak',s.streak)+block('rounds',s.rounds)}</div>
+ ${button(t('review')+' · '+s.review.length,'review','wide',!s.review.length?'disabled':'')}
+ ${r?.review?button(t('round'),'new','wide'):''}
+ <h4>${t('history')}</h4>${s.history.map(([d,h,n])=>'<p class="line"><span>'+new Date(d*86400000).toISOString().slice(0,10)+'</span><b>'+h+'/'+n+'</b></p>').join('')||'<small>'+t('empty')+'</small>'}
+ <hr><p>${t("ear")}</p></aside></div>`
+ activate(r)
+}
+function mark(ok,info=''){
+ const s=skills[current],r=run()
+ if(!r||r.feedback!==null)return
+ if(job){job.terminate();job=null;epoch++}
+ const seed=r.deck[r.idx];r.feedback=ok;detail=info;s.attempts++;count(current,'attempts')
+ s.daily=(s.last===day()?s.daily:0)+1;s.last=day()
+ s.review=s.review.filter(x=>x!==seed)
+ if(ok){r.hits++;s.hits++;s.streak++;count(current,'hits')}
+ else{s.review.push(seed);s.review=s.review.slice(-60);s.streak=0}
+ save();course()
+}
+function advance(){
+ let s=skills[current],r=run()
+ if(!r||r.feedback===null)return
+ if(++r.idx===r.deck.length){
+  s.rounds++;count(current,'sessions');s.history.unshift([day(),r.hits,r.deck.length]);s.history=s.history.slice(0,8)
+  report=r;s.run=null
+ }else r.feedback=null
+ detail='';save();course()
+}
+function special(){cleanup();tuner()}
+function back(){cleanup();if(run()||report)course();else newRun(false)}
+function tuner(){
+ if(view!=='tuner')count(0,'reads');view='tuner'
+ main.innerHTML=`${banner()}<article class="tuner">
+ <label>${t('target')} <select id="note">${Array.from({length:37},(_,i)=>`<option value="${i+40}" ${i===17?'selected':''}>${nname(i+40)} · ${m2f(i+40).toFixed(1)} Hz</option>`).join('')}</select></label>
+ <div id="hz" dir="ltr">— Hz</div><div id="ticks" dir="ltr">−100 <span>−50</span><b>0 ¢</b><span>+50</span>+100</div><div class="gauge" dir="ltr"><i></i></div><h3 id="meter">${t('quiet')}</h3><p>±25 ¢ · ${t('hold')}</p><progress max="2000" value="0"></progress>
+ ${button(t('mic'),'mic','primary')} <p>${t('ear')} ${t('autoStop')}</p></article>`
+}
+function stopMic(){
+ if(!mic)return
+ const m=mic;mic=null;clearInterval(m.loop);clearTimeout(m.timer)
+ m.stream?.getTracks().forEach(t=>t.stop());m.ctx?.close()
+ if($('#note')){$('#note').disabled=false;$('[data-do="mic"]').textContent=t('mic')}
+}
+async function listen(){
+ if(mic){stopMic();return}
+ const m=mic={},target=+$('#note').value
+ $('#note').disabled=true;$('[data-do="mic"]').textContent=t('stop');$('progress').value=0
+ m.timer=setTimeout(stopMic,60000)
+ try{
+  m.ctx=new AudioContext();await m.ctx.resume();if(mic!==m)return
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+  if(mic!==m){stream.getTracks().forEach(x=>x.stop());return}
+  m.stream=stream;const a=m.ctx.createAnalyser();a.fftSize=4096;m.ctx.createMediaStreamSource(stream).connect(a)
+  const samples=new Float32Array(a.fftSize),detect=createYin(a.fftSize)
+  let start=0
+  m.loop=setInterval(()=>{
+   a.getFloatTimeDomainData(samples);const d=rmsOf(samples)>.008&&detect(samples,m.ctx.sampleRate,65,940,.12)
+   const valid=d&&d.f&&d.conf>.78,c=valid?Math.round((f2m(d.f)-target)*100):0
+   $('#hz').textContent=valid?nname(f2m(d.f))+' · '+d.f.toFixed(1)+' Hz':'— Hz'
+   $('.gauge i').style.left=Math.max(0,Math.min(100,50+c/2))+'%'
+   $('#meter').textContent=valid?c+' ¢ · '+t(c>25?'high':c< -25?'low':'inTune'):t('quiet')
+   const now=performance.now()
+   start=valid&&Math.abs(c)<=25?(start||now):0
+   $('progress').value=start?now-start:0
+   if($('progress').value>=2000){stopMic();$('#meter').textContent='✓ '+t('inTune');msg(t('finishMic'))}
+  },75)
+ }catch{if(m===mic){stopMic();msg(t('errmic'))}}
+}
+addEventListener('pagehide',stopMic);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()})
+
+function topics(pool){
+ if(!skills[0].attempts)return [0,...pool.filter(n=>n!==0)]
+ return pool
+}
+function banner(){return `<div class="mast"><div><small>${"LIVE PITCH   /   ±25 CENTS"}</small><h1>${lang==='cn'?"一个音，你能唱稳两秒吗？":t('subtitle')}</h1></div>${button(view==='tuner'?t('practice')+' · Hz →':t('mic')+' →',view==='tuner'?'return':'special','dark')}</div>`}
+function custom(v){return v.extra||v.ask?'<pre dir="auto">'+E(v.extra||v.ask)+'</pre>':''}
+function widget(){return '<h3>'+t('progress')+'</h3>'}
+function after(){return ''}
+function activate(){}
+
+function download(name,v){
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(v)],{type:'application/json'}));link.download='pitch-hold-'+name+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+}
+function popup(k){
+ panel=k
+ const sum=key=>totals(key)[0]
+ dialog.innerHTML=`<div class="line"><h2>${t(k)}</h2>${button('×','close','','aria-label="'+t('close')+'"')}</div>`+(k==='stats'?
+ `<p>${t('opt')}</p>${button(t(usage?'off':'on'),'toggle',usage?'':'primary',busy?'disabled':'')}
+ ${usage?`<hr><b>${t("name")}</b>
+ <div class="numbers">${sum('all').map((v,j)=>block(statKeys[j],v)).join('')}</div>
+ <p>${t('countInfo')} ${t(server?'online':'local')}</p><div class="flex">${button(t('counts'),'counts')}${server?button(t('submit')+' · '+t('pending')+' '+totals('left').flat().reduce((a,b)=>a+b,0),'send','primary',busy||!totals('left').flat().some(Boolean)?'disabled':''):''}</div>`:''}`:
+ `<p>${t('progress')+' · '+t('review')}</p><p>${t(saved?'saved':'nosave')}</p><div class="flex">${button(t('export')+' · '+t('progress'),'backup','primary')}${button(t('restore'),'restore')}${button(t('clear')+' · '+t('progress'),'wipe')}<input type="file" accept=".json" id="restore" hidden></div><hr><p>${t('ear')}</p><small>Pitch Hold · RC2</small>`)
+ if(!dialog.open)dialog.showModal()
+}
+dialog.onclose=()=>panel=''
+function replace(next){
+ if(!confirm(t('confirm')+'?'))return
+ skills=next;blocked=false;save();dialog.close();home()
+}
+document.addEventListener('change',async e=>{
+ const el=e.target
+ if(el.id==='lang'){
+  lang=el.value;box.set('language',lang);nav()
+  
+  if(view==='course'){
+   if(job){job.terminate();job=null;epoch++}
+   let draft=$('#draft,#code,#answer')?.value,checks=[...document.querySelectorAll('#sample input')].map(x=>x.checked),shown=$('#sample')&&!$('#sample').hidden
+   course()
+   if(draft)$('#draft,#code,#answer').value=draft
+   if(shown){$('#sample').hidden=false;$('[data-do="show"]').hidden=true;document.querySelectorAll('#sample input').forEach((x,i)=>x.checked=checks[i])}
+  }
+  if(view==='book'){$('.crumb b').textContent=t('name');$('[data-do="return"]').textContent='← '+t('back')}
+  if(view==='tuner'){const note=$('#note').value;stopMic();tuner();$('#note').value=note}
+ }
+ 
+ if(el.id==='restore'&&el.files.length){
+  try{const file=el.files[0];if(file.size>150000)throw Error();replace(validate(JSON.parse(await file.text())))}catch{msg(t('invalid'));if(dialog.open)dialog.querySelector('p').textContent=t('invalid')}
+  el.value=''
+ }
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-do]');if(!b||b.disabled)return
+ const [action,n]=b.dataset.do.split(':'),i=+n
+ switch(action){
+ case 'home':home();break
+ case 'settings':case 'stats':popup(action);return
+ case 'close':dialog.close();return
+ case 'backup':download('progress',savePacket());return
+ case 'restore':$('#restore').click();return
+ case 'wipe':replace(tracks.map(blank));return
+ case 'toggle':toggleCounts(!usage,view==='home'?null:current);popup('stats');return
+ case 'counts':download('usage',statsPacket('all'));return
+ case 'send':sendStats();return
+ case 'special':special();break
+ case 'mic':listen();return
+ case 'return':back();break
+ case 'review':newRun(true);break
+ case 'new':newRun(false);break
+ case 'pick':mark(q.opts[i]===q.correct);break
+ case 'skip':mark(false);break
+ case 'judge':judge();return
+
+ case 'next':advance();break
+ case 'retry':{
+  const r=run();if(!r||r.feedback!==false)return
+  r.feedback=null;detail='';save();course();break
+ }
+ case 'like':case 'improve':count(current,action);$('.votes').textContent='✓ '+t(action);return
+ }
+ window.scrollTo(0,0)
+})
+document.addEventListener('keydown',e=>{
+ if(dialog.open||view!=='course'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.target.id==='answer'&&e.key==='Enter'){$('[data-do="judge"]').click();return}
+ if(e.target.matches('textarea,input,select'))return
+ if(q.kind==='pick'&&/^[123]$/.test(e.key))document.querySelectorAll('.choice')[+e.key-1]?.click()
+})
+count(0,"opens");home()
+</script></body></html>
