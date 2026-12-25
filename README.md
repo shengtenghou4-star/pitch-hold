@@ -1,5 +1,7 @@
 # 唱准训练器 · Pitch Hold
 
+[Hugging Face · Live practice](https://huggingface.co/spaces/shengtenghou4/pitch-hold)
+
 [在线试用 / Try it](https://shengtenghou4-star.github.io/pitch-hold/) · [离线下载 / Download](https://github.com/shengtenghou4-star/pitch-hold/releases/download/v1.0.0-rc.2/pitch-hold.html) · [反馈 / Issues](https://github.com/shengtenghou4-star/pitch-hold/issues)
 
 **一个音，你能唱稳两秒吗？**
